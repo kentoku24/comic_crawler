@@ -37,6 +37,7 @@ _SHOP_ITEM_NAME = re.compile(
 _H1_TAG = re.compile(r"<h1\b[^>]*>(?P<title>.*?)</h1>", re.IGNORECASE | re.DOTALL)
 _HTML_TAG = re.compile(r"<[^>]+>")
 _WHITESPACE = re.compile(r"\s+")
+_DIV_TAG_IN_HTML = re.compile(r"<div\b[^>]*>|</div\s*>", re.IGNORECASE)
 
 
 def canonical_firecross_reader_url(reader_id: str) -> str:
@@ -135,6 +136,26 @@ def _normalize_firecross_text(text: str) -> str:
     return _WHITESPACE.sub(" ", html.unescape(stripped)).strip()
 
 
+def _firecross_episode_list_inner_html(html_text: str, container_open_end: int) -> str:
+    """Return the inner HTML of the episode list container element.
+
+    firecross serves well-formed server-rendered markup, so counting div
+    depth is sufficient to find the container end. If the container is
+    never closed the page structure cannot be trusted, so an empty string
+    is returned and extraction fails noisily instead of reading items
+    that belong to later sections.
+    """
+    depth = 1
+    for match in _DIV_TAG_IN_HTML.finditer(html_text, container_open_end):
+        if match.group(0).startswith("</"):
+            depth -= 1
+            if depth == 0:
+                return html_text[container_open_end:match.start()]
+        else:
+            depth += 1
+    return ""
+
+
 def extract_firecross_latest_episode(html_text: str) -> Optional[Tuple[str, str]]:
     """Extract the latest episode id and title from an ebook series page.
 
@@ -148,7 +169,7 @@ def extract_firecross_latest_episode(html_text: str) -> Optional[Tuple[str, str]
     container_match = _EPISODE_LIST_CONTAINER.search(html_text)
     if not container_match:
         return None
-    episode_list_html = html_text[container_match.end():]
+    episode_list_html = _firecross_episode_list_inner_html(html_text, container_match.end())
     item_match = _SHOP_ITEM_OPEN.search(episode_list_html)
     if not item_match:
         return None

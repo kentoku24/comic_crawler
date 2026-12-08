@@ -1911,6 +1911,68 @@ class SourceAdapterTests(unittest.TestCase):
                 },
                 {
                     "source": "firecross",
+                    "case": "empty_episode_list_ignores_following_shop_items",
+                    "seed_url": "https://firecross.jp/ebook/series/358?sort=latest",
+                    "responses": {
+                        "https://firecross.jp/ebook/series/358?sort=latest": """
+                        <html>
+                          <head><title>作品E - WEB読み | ファイアCROSS</title></head>
+                          <body>
+                            <h1>作品E</h1>
+                            <div class="ebookSeries_episodeList">
+                            </div>
+                            <div class="recommendList">
+                              <div js-shop-item class="shop-item--episode" id="ep99999" data-id="99999">
+                                <div class="shop-item-info">
+                                  <span class="shop-item-info-name">別作品の第1話</span>
+                                </div>
+                              </div>
+                            </div>
+                          </body>
+                        </html>
+                        """,
+                    },
+                    "expected_error": "firecross: latest reader URL not found",
+                },
+                {
+                    "source": "firecross",
+                    "case": "trailing_shop_items_after_episode_list_are_ignored",
+                    "seed_url": "https://firecross.jp/ebook/series/358?sort=latest",
+                    "responses": {
+                        "https://firecross.jp/ebook/series/358?sort=latest": """
+                        <html>
+                          <head><title>作品E - WEB読み | ファイアCROSS</title></head>
+                          <body>
+                            <h1>作品E</h1>
+                            <div class="ebookSeries_episodeList">
+                              <div js-shop-item class="shop-item--episode" id="ep19420" data-id="19420">
+                                <div class="shop-item-info">
+                                  <span class="shop-item-info-name">第13話</span>
+                                  <form data-api="reader">
+                                    <input type="hidden" name="ebook_id" value="19420">
+                                    <button class="btn-free">無料</button>
+                                  </form>
+                                </div>
+                              </div>
+                            </div>
+                            <div class="recommendList">
+                              <div js-shop-item class="shop-item--episode" id="ep99999" data-id="99999">
+                                <div class="shop-item-info">
+                                  <span class="shop-item-info-name">別作品の第1話</span>
+                                </div>
+                              </div>
+                            </div>
+                          </body>
+                        </html>
+                        """,
+                    },
+                    "expected_latest": {
+                        "latestKey": "https://firecross.jp/reader/19420",
+                        "episodeTitle": "第13話",
+                    },
+                },
+                {
+                    "source": "firecross",
                     "case": "empty_episode_list_errors",
                     "seed_url": "https://firecross.jp/ebook/series/358?sort=latest",
                     "responses": {
