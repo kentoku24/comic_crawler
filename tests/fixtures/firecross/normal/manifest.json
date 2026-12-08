@@ -1,34 +1,27 @@
 {
-  "seedUrl": "https://firecross.jp/reader/19386",
+  "seedUrl": "https://firecross.jp/ebook/series/358",
   "expectedWork": {
     "source": "firecross",
     "kind": "firecross",
-    "workId": "https://firecross.jp/reader/19386",
-    "seedUrl": "https://firecross.jp/reader/19386"
+    "workId": "firecross:358",
+    "seedUrl": "https://firecross.jp/ebook/series/358",
+    "series": "firecross:358",
+    "seriesId": "358",
+    "seriesUrl": "https://firecross.jp/ebook/series/358"
   },
   "steps": [
     {
-      "url": "https://firecross.jp/reader/19386",
-      "response": "01-reader.html"
-    },
-    {
-      "url": "https://firecross.jp/series/series-abc",
-      "response": "02-series.html"
-    },
-    {
-      "url": "https://firecross.jp/reader/19420",
-      "response": "03-latest-reader.html"
+      "url": "https://firecross.jp/ebook/series/358?sort=latest",
+      "response": "01-series.html"
     }
   ],
   "expectedCheckedUrls": [
-    "https://firecross.jp/reader/19386",
-    "https://firecross.jp/series/series-abc",
-    "https://firecross.jp/reader/19420"
+    "https://firecross.jp/ebook/series/358?sort=latest"
   ],
   "expectedObservations": [
     {
       "name": "series_id",
-      "value": "series-abc"
+      "value": "358"
     },
     {
       "name": "latest_episode_url",
@@ -41,10 +34,10 @@
   ],
   "expectedLatest": {
     "source": "firecross",
-    "workId": "https://firecross.jp/reader/19386",
+    "workId": "firecross:358",
     "latestKey": "https://firecross.jp/reader/19420",
-    "url": "https://firecross.jp/reader/19420",
-    "series": "firecross:series-abc",
+    "url": "https://firecross.jp/ebook/series/358?sort=latest",
+    "series": "firecross:358",
     "seriesTitle": "作品E",
     "episodeTitle": "第13話"
   }

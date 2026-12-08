@@ -50,9 +50,9 @@ from .sources.comic_trail import (
 from .sources.comic_walker import ComicWalkerAdapter, parse_comic_walker_title
 from .sources.firecross import (
     FirecrossAdapter,
-    extract_firecross_latest_reader_url,
-    extract_firecross_series_id,
-    parse_firecross_reader_title,
+    canonical_firecross_reader_url,
+    extract_firecross_latest_episode,
+    firecross_latest_ebook_series_url,
 )
 from .sources.gaugau import GaugauAdapter
 from .sources.kakuyomu import KakuyomuAdapter
@@ -265,12 +265,12 @@ DEFAULT_SOURCE_CANARY_CONTRACTS: Dict[str, SourceCanaryContract] = {
     ),
     "firecross": SourceCanaryContract(
         source="firecross",
-        seed_url="https://firecross.jp/reader/19386",
+        seed_url="https://firecross.jp/ebook/series/570",
         fixture_bundle="tests/fixtures/firecross/normal",
         monitored_signals=(
-            "reader page exposes a stable series id",
-            "series page keeps the latest reader URL",
-            "latest reader page title is still readable",
+            "ebook series page keeps the episode list container",
+            "first episode item exposes a stable episode id",
+            "first episode item keeps a readable episode title",
         ),
     ),
     "kakuyomu": SourceCanaryContract(
@@ -939,24 +939,23 @@ def _firecross_canary(
     adapter = FirecrossAdapter()
     work = adapter.normalize(contract.seed_url)
 
-    reader_html = http_client.get_text(work.seed_url)
-    series_id = extract_firecross_series_id(reader_html)
+    series_id = str(work.metadata.get("seriesId") or "")
     if not series_id:
         raise SourceParseError("firecross: series id not found")
 
-    series_url = f"https://firecross.jp/series/{series_id}"
+    series_url = firecross_latest_ebook_series_url(series_id)
     series_html = http_client.get_text(series_url)
-    latest_url = extract_firecross_latest_reader_url(series_html)
-    if not latest_url:
+    episode = extract_firecross_latest_episode(series_html)
+    if episode is None:
         raise SourceParseError("firecross: latest reader URL not found")
 
-    latest_html = http_client.get_text(latest_url)
-    latest_title, _ = parse_firecross_reader_title(html_title(latest_html) or "")
+    ebook_id, latest_title = episode
     if not latest_title:
         raise SourceParseError("firecross: latest episode title not found")
 
+    latest_url = canonical_firecross_reader_url(ebook_id)
     return (
-        (work.seed_url, series_url, latest_url),
+        (series_url,),
         (
             CanaryObservation("series_id", series_id),
             CanaryObservation("latest_episode_url", latest_url),
